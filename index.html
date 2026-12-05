@@ -270,6 +270,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     background: white;
     padding: 10px 14px;
     border-radius: 12px;
@@ -281,6 +282,26 @@
   .song-item:hover, .song-item.active {
     background: #fdf2f8;
     border-color: #ec4899;
+  }
+
+  .delete-song-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid #f472b6;
+    background: #fff0f6;
+    color: var(--pink-deep);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .delete-song-btn:hover {
+    background: var(--pink-deep);
+    color: white;
   }
 
   /* Floral Divider */
@@ -537,7 +558,7 @@
 <body>
 
 <div id="petal-container"></div>
-<div id="save-toast">✅ Perubahan &amp; gambar disimpan!</div>
+<div id="save-toast">✅ Perubahan, lagu &amp; gambar disimpan!</div>
 
 <!-- Envelope Opening Screen -->
 <div id="envelope-screen">
@@ -564,7 +585,7 @@
   <div style="display:flex; flex-wrap:wrap; gap:8px;">
     <button class="btn" onclick="showerPetals()">🌸 Tabur Bunga</button>
     <button class="btn" id="sticker-toggle" onclick="toggleStickerBar()">🎀 Cop Pelekat</button>
-    <button class="btn btn-save" onclick="exportCompleteHTML()" title="Muat turun salinan lengkap bersama semua gambar & tulisan yang telah diisi">💾 Simpan Fail Lengkap</button>
+    <button class="btn btn-save" onclick="exportCompleteHTML()" title="Muat turun salinan lengkap bersama semua lagu, gambar & tulisan yang telah diisi">💾 Simpan Fail Lengkap</button>
   </div>
 </div>
 
@@ -620,7 +641,7 @@
         <button class="btn" id="play-pause-btn" onclick="toggleAudio()">▶️ Mainkan</button>
         <label class="btn" style="cursor:pointer;">
           ➕ Muat Naik Lagu (MP3)
-          <input type="file" accept="audio/*" style="display:none;" onchange="addManualAudio(event)">
+          <input type="file" accept="audio/*" multiple style="display:none;" onchange="addManualAudio(event)">
         </label>
         <button class="btn" onclick="addYouTubePrompt()">🔗 Pautan YouTube</button>
       </div>
@@ -770,7 +791,10 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'scrapbook_full_state_v2';
+  const DB_NAME = 'ScrapbookDB_v1';
+  const STORE_NAME = 'scrapbookStore';
+  const STATE_KEY = 'fullScrapbookState';
+
   let activeSticker = null;
   let saveTimeout = null;
   const audioPlayer = document.getElementById('audio-player');
@@ -784,15 +808,62 @@
     { id: 'p3', icon: '🕸️🌹', img: '', caption: '', rot: '-1.2deg' }
   ];
 
+  // Songs Playlist Data (stores Base64 audio DataURLs so they persist across refresh & HTML export)
+  let songsData = [];
+  let activeSongIndex = -1;
+
   let notesData = [];
   let stickersData = [];
+
+  // IndexedDB helpers (supports large audio & photo storage cleanly in browser)
+  function openScrapbookDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(e) {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbSet(key, val) {
+    try {
+      const db = await openScrapbookDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(val, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) {
+      console.warn('IndexedDB error:', e);
+    }
+  }
+
+  async function dbGet(key) {
+    try {
+      const db = await openScrapbookDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      return null;
+    }
+  }
 
   function showToast(msg) {
     const toast = document.getElementById('save-toast');
     if (msg) toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(saveTimeout);
-    saveTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+    saveTimeout = setTimeout(() => toast.classList.remove('show'), 2400);
   }
 
   function openEnvelope() {
@@ -815,7 +886,17 @@
     }
   }
 
-  // Compress image to Base64 DataURL so it persists in localStorage & exported HTML without disappearing
+  // Convert File (Audio / Video) to Base64 DataURL
+  function fileToDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Compress image to Base64 DataURL
   function compressImageFile(file, maxWidth = 800, quality = 0.78) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -843,8 +924,8 @@
     });
   }
 
-  // Save entire scrapbook state (text, polaroid Base64 images, sticky notes, stickers, YouTube embed)
-  function saveAllState(notify = false) {
+  // Save entire scrapbook state (text, songs, polaroids, notes, stickers, YouTube)
+  async function saveAllState(notify = false) {
     const fields = {};
     document.querySelectorAll('.persist-field').forEach(el => {
       if (el.id) fields[el.id] = el.innerHTML;
@@ -855,54 +936,66 @@
 
     const state = {
       fields,
+      songsData,
+      activeSongIndex,
       polaroidsData,
       notesData,
       stickersData,
       ytSrc
     };
 
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (notify) showToast('✅ Gambar & perubahan disimpan!');
-    } catch (err) {
-      console.warn('Storage penuh:', err);
-      showToast('⚠️ Memori pelayar hampir penuh. Sila klik "Simpan Fail Lengkap".');
-    }
+    await dbSet(STATE_KEY, state);
+    if (notify) showToast('✅ Lagu, gambar & perubahan disimpan!');
   }
 
-  function loadAllState() {
-    // Check if embedded state exists inside exported HTML first
+  async function loadAllState() {
+    // 1. Check if embedded state exists inside exported HTML first
     const embeddedEl = document.getElementById('embedded-scrapbook-state');
-    let raw = embeddedEl && embeddedEl.textContent.trim() ? embeddedEl.textContent.trim() : localStorage.getItem(STORAGE_KEY);
+    let state = null;
 
-    if (raw) {
+    if (embeddedEl && embeddedEl.textContent.trim()) {
       try {
-        const state = JSON.parse(raw);
-        if (state.fields) {
-          Object.keys(state.fields).forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.innerHTML = state.fields[id];
-          });
-        }
-        if (Array.isArray(state.polaroidsData) && state.polaroidsData.length > 0) {
-          polaroidsData = state.polaroidsData;
-        }
-        if (Array.isArray(state.notesData)) {
-          notesData = state.notesData;
-        }
-        if (Array.isArray(state.stickersData)) {
-          stickersData = state.stickersData;
-        }
-        if (state.ytSrc) {
-          const container = document.getElementById('yt-embed-container');
-          container.style.display = 'block';
-          container.innerHTML = `<iframe width="100%" height="180" src="${state.ytSrc}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-        }
+        state = JSON.parse(embeddedEl.textContent.trim());
       } catch (e) {
         console.error(e);
       }
     }
 
+    // 2. Fallback to IndexedDB saved state
+    if (!state) {
+      state = await dbGet(STATE_KEY);
+    }
+
+    if (state) {
+      if (state.fields) {
+        Object.keys(state.fields).forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = state.fields[id];
+        });
+      }
+      if (Array.isArray(state.songsData)) {
+        songsData = state.songsData;
+      }
+      if (typeof state.activeSongIndex === 'number') {
+        activeSongIndex = state.activeSongIndex;
+      }
+      if (Array.isArray(state.polaroidsData) && state.polaroidsData.length > 0) {
+        polaroidsData = state.polaroidsData;
+      }
+      if (Array.isArray(state.notesData)) {
+        notesData = state.notesData;
+      }
+      if (Array.isArray(state.stickersData)) {
+        stickersData = state.stickersData;
+      }
+      if (state.ytSrc) {
+        const container = document.getElementById('yt-embed-container');
+        container.style.display = 'block';
+        container.innerHTML = `<iframe width="100%" height="180" src="${state.ytSrc}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      }
+    }
+
+    renderSongs(false);
     renderPolaroids();
     renderNotes();
     renderStickers();
@@ -957,6 +1050,147 @@
     });
   }
 
+  // Audio & Playlist Logic (Persistent Base64 Audio)
+  audioPlayer.addEventListener('play', () => {
+    reelL.classList.add('spinning');
+    reelR.classList.add('spinning');
+    document.getElementById('play-pause-btn').textContent = '⏸️ Jeda';
+  });
+
+  audioPlayer.addEventListener('pause', () => {
+    reelL.classList.remove('spinning');
+    reelR.classList.remove('spinning');
+    document.getElementById('play-pause-btn').textContent = '▶️ Mainkan';
+  });
+
+  function toggleAudio() {
+    if (!audioPlayer.src) {
+      if (songsData.length > 0) {
+        playSongAtIndex(0, true);
+        return;
+      }
+      alert('Sila muat naik fail MP3 lagu atau masukkan pautan YouTube terlebih dahulu.');
+      return;
+    }
+    if (audioPlayer.paused) audioPlayer.play();
+    else audioPlayer.pause();
+  }
+
+  function playSongAtIndex(idx, autoPlay = true) {
+    if (idx < 0 || idx >= songsData.length) return;
+    activeSongIndex = idx;
+    const song = songsData[idx];
+    audioPlayer.src = song.dataUrl;
+    const titleEl = document.getElementById('now-playing-title');
+    if (!titleEl.textContent.trim() || songsData.some(s => s.name === titleEl.textContent.trim())) {
+      titleEl.textContent = song.name;
+    }
+    renderSongs(false);
+    if (autoPlay) {
+      audioPlayer.play().catch(() => {});
+    }
+  }
+
+  function renderSongs(autoPlayLatest = false) {
+    const box = document.getElementById('playlist-box');
+    box.innerHTML = '';
+
+    songsData.forEach((song, idx) => {
+      const item = document.createElement('div');
+      item.className = 'song-item' + (idx === activeSongIndex ? ' active' : '');
+
+      const infoSpan = document.createElement('span');
+      infoSpan.style.cssText = 'flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
+      infoSpan.innerHTML = `🎵 <strong>${song.name}</strong>`;
+
+      const rightWrap = document.createElement('div');
+      rightWrap.style.cssText = 'display:flex; align-items:center; gap:8px;';
+
+      const tag = document.createElement('span');
+      tag.style.cssText = 'font-size:11px; color:var(--pink-deep); font-weight:600;';
+      tag.textContent = idx === activeSongIndex ? 'Dipilih' : 'MP3';
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'delete-song-btn';
+      delBtn.textContent = '✕';
+      delBtn.title = 'Padam lagu ini';
+      delBtn.onclick = function(e) {
+        e.stopPropagation();
+        const wasPlaying = idx === activeSongIndex;
+        songsData.splice(idx, 1);
+        if (wasPlaying) {
+          audioPlayer.pause();
+          audioPlayer.removeAttribute('src');
+          audioPlayer.load();
+          activeSongIndex = songsData.length > 0 ? 0 : -1;
+        } else if (idx < activeSongIndex) {
+          activeSongIndex--;
+        }
+        renderSongs(false);
+        saveAllState(true);
+      };
+
+      rightWrap.appendChild(tag);
+      rightWrap.appendChild(delBtn);
+
+      item.appendChild(infoSpan);
+      item.appendChild(rightWrap);
+
+      item.onclick = () => {
+        playSongAtIndex(idx, true);
+        saveAllState(false);
+      };
+
+      box.appendChild(item);
+    });
+
+    if (songsData.length > 0 && activeSongIndex >= 0 && songsData[activeSongIndex]) {
+      if (!audioPlayer.src || audioPlayer.src !== songsData[activeSongIndex].dataUrl) {
+        audioPlayer.src = songsData[activeSongIndex].dataUrl;
+        const titleEl = document.getElementById('now-playing-title');
+        if (!titleEl.textContent.trim()) {
+          titleEl.textContent = songsData[activeSongIndex].name;
+        }
+      }
+      if (autoPlayLatest) {
+        audioPlayer.play().catch(() => {});
+      }
+    }
+  }
+
+  async function addManualAudio(e) {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+    showToast('⏳ Memuat naik & menyimpan lagu...');
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const dataUrl = await fileToDataURL(file);
+      const cleanName = file.name.replace(/\.[^/.]+$/, "");
+      songsData.push({ name: cleanName, dataUrl });
+      activeSongIndex = songsData.length - 1;
+      document.getElementById('now-playing-title').textContent = cleanName;
+    }
+    e.target.value = '';
+    renderSongs(true);
+    await saveAllState(true);
+  }
+
+  function addYouTubePrompt() {
+    const link = prompt('Tampal pautan YouTube:');
+    if (!link) return;
+    const match = link.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (!match) {
+      alert('Pautan YouTube tidak sah.');
+      return;
+    }
+    const videoId = match[1];
+    const container = document.getElementById('yt-embed-container');
+    container.style.display = 'block';
+    container.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${videoId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    saveAllState(true);
+  }
+
   // Polaroids Logic (Persistent Base64 Images + Editable Captions)
   function renderPolaroids() {
     const grid = document.getElementById('polaroid-grid');
@@ -967,7 +1201,6 @@
       card.className = 'polaroid';
       card.style.setProperty('--rot', item.rot || '-1.5deg');
 
-      // Delete card button (if more than 1 card)
       if (polaroidsData.length > 1) {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -1058,64 +1291,6 @@
     saveAllState(true);
   }
 
-  // Audio & Playlist
-  audioPlayer.addEventListener('play', () => {
-    reelL.classList.add('spinning');
-    reelR.classList.add('spinning');
-    document.getElementById('play-pause-btn').textContent = '⏸️ Jeda';
-  });
-
-  audioPlayer.addEventListener('pause', () => {
-    reelL.classList.remove('spinning');
-    reelR.classList.remove('spinning');
-    document.getElementById('play-pause-btn').textContent = '▶️ Mainkan';
-  });
-
-  function toggleAudio() {
-    if (!audioPlayer.src) {
-      alert('Sila muat naik fail MP3 lagu atau masukkan pautan YouTube terlebih dahulu.');
-      return;
-    }
-    if (audioPlayer.paused) audioPlayer.play();
-    else audioPlayer.pause();
-  }
-
-  function addManualAudio(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const cleanName = file.name.replace(/\.[^/.]+$/, "");
-    audioPlayer.src = url;
-    audioPlayer.play();
-    document.getElementById('now-playing-title').textContent = cleanName;
-    saveAllState(false);
-
-    const item = document.createElement('div');
-    item.className = 'song-item active';
-    item.innerHTML = `<span>🎵 <strong>${cleanName}</strong></span><span style="font-size:12px; color:var(--pink-deep);">MP3</span>`;
-    item.onclick = () => {
-      audioPlayer.src = url;
-      audioPlayer.play();
-      document.getElementById('now-playing-title').textContent = cleanName;
-    };
-    document.getElementById('playlist-box').appendChild(item);
-  }
-
-  function addYouTubePrompt() {
-    const link = prompt('Tampal pautan YouTube:');
-    if (!link) return;
-    const match = link.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    if (!match) {
-      alert('Pautan YouTube tidak sah.');
-      return;
-    }
-    const videoId = match[1];
-    const container = document.getElementById('yt-embed-container');
-    container.style.display = 'block';
-    container.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${videoId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-    saveAllState(true);
-  }
-
   // Sticky Notes Logic
   function renderNotes() {
     const grid = document.getElementById('notes-grid');
@@ -1193,9 +1368,9 @@
     }
   });
 
-  // Export standalone HTML file containing all uploaded photos & edited texts
-  function exportCompleteHTML() {
-    saveAllState(false);
+  // Export standalone HTML file containing all uploaded songs, photos & edited texts
+  async function exportCompleteHTML() {
+    await saveAllState(false);
     const fields = {};
     document.querySelectorAll('.persist-field').forEach(el => {
       if (el.id) fields[el.id] = el.innerHTML;
@@ -1203,6 +1378,8 @@
     const ytFrame = document.querySelector('#yt-embed-container iframe');
     const stateObj = {
       fields,
+      songsData,
+      activeSongIndex,
       polaroidsData,
       notesData,
       stickersData,
@@ -1228,7 +1405,7 @@
     a.href = URL.createObjectURL(blob);
     a.download = 'index.html';
     a.click();
-    showToast('💾 Fail index.html lengkap dimuat turun!');
+    showToast('💾 Fail index.html lengkap (dengan lagu & gambar) dimuat turun!');
   }
 
   // Surprise Modal
