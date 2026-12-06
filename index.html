@@ -217,7 +217,8 @@
     position: relative;
     margin-bottom: 32px;
   }
-    .washi-tape {
+
+  .washi-tape {
     position: absolute;
     top: -13px;
     left: 50%;
@@ -237,7 +238,8 @@
     padding: 20px;
     max-width: 540px;
     margin: 0 auto 22px;
-    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.18);
+  }
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.18);
   }
 
   .cassette-window {
@@ -437,7 +439,229 @@
     position: fixed;
     inset: 0;
     background: rgba(59, 40, 50, 0.55);
-      <!-- 3. Boarding Pass / Golden Ticket -->
+    backdrop-filter: blur(4px);
+    z-index: 300;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    background: var(--cream);
+    border: 2.5px solid #f472b6;
+    border-radius: 24px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 24px;
+    position: relative;
+  }
+
+  .tab-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    border-bottom: 1.5px solid #fbcfe8;
+    padding-bottom: 10px;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Editable Blank Fields */
+  .editable {
+    min-height: 1.4em;
+    min-width: 120px;
+    border: 1.5px dashed #f9a8d4;
+    background: #fff9fb;
+    border-radius: 8px;
+  }
+      padding: 6px 10px;
+    cursor: text;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .editable:empty::before {
+    content: attr(data-placeholder);
+    color: #d896b4;
+    font-style: italic;
+    pointer-events: none;
+  }
+
+  .editable:focus {
+    outline: none;
+    border: 2px solid #ec4899;
+    background: #ffffff;
+  }
+
+  .character-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff0f6;
+    border: 1.5px solid #f472b6;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--pink-dark);
+  }
+
+  /* Toast Notification */
+  #save-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #3b2832;
+    color: #fbcfe8;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 600;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  }
+  #save-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div id="petal-container"></div>
+<div id="save-toast" class="">✅ Gambar &amp; perubahan disimpan!</div>
+
+<!-- Envelope Opening Screen -->
+<div id="envelope-screen" class="">
+  <div style="text-align:center; margin-bottom:18px;">
+    <span class="character-badge">🕸️ 🎀 🌸</span>
+  </div>
+  <div class="envelope-wrapper" onclick="openEnvelope()">
+    <div class="envelope-flap"></div>
+    <div style="position:absolute; top:14px; left:16px; font-size:26px;">🌷</div>
+    <div style="position:absolute; top:14px; right:16px; font-size:26px;">🌹</div>
+    <div class="wax-seal">💌</div>
+    <p class="handwriting" style="font-size:24px; color:var(--pink-dark); margin-top:12px; font-weight:700;">Tap to open ✨</p>
+    <div style="position:absolute; bottom:12px; left:16px; font-size:22px;">🕸️💖</div>
+    <div style="position:absolute; bottom:12px; right:16px; font-size:22px;">🎀🌸</div>
+  </div>
+</div>
+
+<!-- Top Navigation Bar -->
+<div class="top-bar">
+  <div style="display:flex; align-items:center; gap:8px;">
+    <span style="font-size:20px;">🌸</span>
+    <strong class="serif" style="color:var(--pink-dark);">Scrapbook</strong>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:8px;">
+    <button class="btn" onclick="showerPetals()">🌸 Tabur Bunga</button>
+    <button class="btn" id="sticker-toggle" onclick="toggleStickerBar()">🎀 Cop Pelekat</button>
+    <button class="btn btn-save" onclick="exportCompleteHTML()" title="Muat turun salinan lengkap bersama semua gambar &amp; tulisan yang telah diisi">💾 Simpan Fail Lengkap</button>
+  </div>
+</div>
+
+<!-- Sticker Stamp Bar -->
+<div id="sticker-bar">
+  <span style="font-size:13px; font-weight:600; color:var(--pink-dark);">Pilih &amp; klik di mana-mana ruang buku skrap:</span>
+  <button class="btn" onclick="selectSticker('🕸️')">🕸️ Spider-Gwen</button>
+  <button class="btn" onclick="selectSticker('🎀')">🎀 Hello Kitty</button>
+  <button class="btn" onclick="selectSticker('⚜️')">⚜️ Lily</button>
+  <button class="btn" onclick="selectSticker('🌷')">🌷 Tulip</button>
+  <button class="btn" onclick="selectSticker('🌹')">🌹 Rose</button>
+  <button class="btn" onclick="selectSticker('🌸')">🌸 Sakura</button>
+  <button class="btn" onclick="selectSticker('🌼')">🌼 Daisy</button>
+  <button class="btn" onclick="selectSticker('💐')">💐 Jambangan</button>
+  <button class="btn" onclick="clearStickerSelection()">❌ Batal</button>
+</div>
+
+<!-- Main Scrapbook Area -->
+<div class="container" id="scrapbook-canvas" onclick="placeSticker(event)">
+
+  <!-- 1. Vintage Mixtape & Liner Note Card -->
+  <div class="scrap-card">
+    <div class="washi-tape"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+      <span class="character-badge">🕸️</span>
+      <span style="font-size:20px;">🌷 🌹 🌸 🌼</span>
+      <span class="character-badge">🎀</span>
+    </div>
+
+    <div style="text-align:center; margin-bottom:20px; display:flex; flex-direction:column; gap:10px; align-items:center;">
+      <p id="field-recipient" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Tulis nama penerima..." style="font-size:24px; color:var(--pink-deep); width:80%; max-width:420px;">fariha</p>
+      <h1 id="field-title" class="serif editable persist-field" contenteditable="true" data-placeholder="Tulis tajuk utama di sini..." style="font-size:30px; color:var(--pink-dark); width:95%;">selamat jalan</h1>
+    </div>
+
+    <!-- Cassette Box -->
+    <div class="cassette-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span id="field-cassette-title" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Tajuk kaset..." style="font-size:22px; font-weight:700; color:var(--pink-dark); flex:1;">random songs</span>
+        <span style="font-size:12px; background:white; padding:3px 10px; border-radius:999px; font-weight:700; color:var(--pink-deep);">SIDE A</span>
+      </div>
+
+      <div class="cassette-window">
+        <div class="reel" id="reel-left">🌸</div>
+        <div style="text-align:center; flex:1; padding:0 10px;">
+          <div id="now-playing-title" class="persist-field" contenteditable="true" data-placeholder="Tajuk lagu..." style="font-weight:700; font-size:14px; color:white; border:1px dashed rgba(249,168,212,0.5); border-radius:6px; padding:2px 6px;"></div>
+          <div id="now-playing-sub" class="persist-field" contenteditable="true" data-placeholder="Nama penyanyi / nota..." style="font-size:11px; color:#f9a8d4; margin-top:4px;"></div>
+        </div>
+        <div class="reel" id="reel-right">🎀</div>
+      </div>
+
+      <!-- Audio Controls -->
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:12px;">
+        <button class="btn" id="play-pause-btn" onclick="toggleAudio()">▶️ Mainkan</button>
+        <label class="btn" style="cursor:pointer;">
+          ➕ Muat Naik Lagu (MP3)
+          <input type="file" accept="audio/*" style="display:none;" onchange="addManualAudio(event)">
+        </label>
+        <button class="btn" onclick="addYouTubePrompt()">🔗 Pautan YouTube</button>
+      </div>
+
+      <audio id="audio-player" style="width:100%; height:34px; margin-bottom:10px;" controls=""></audio>
+      <div id="yt-embed-container" style="display: block; margin-bottom: 10px; border-radius: 12px; overflow: hidden;"><iframe width="100%" height="180" src="https://www.youtube.com/embed/nNJkh92SwUk?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen=""></iframe></div>
+
+      <!-- Playlist -->
+      <div id="playlist-box"></div>
+    </div>
+
+    <!-- Liner Note -->
+    <div style="background:#fff7fa; border:1.5px dashed #f472b6; border-radius:16px; padding:20px; position:relative;">
+      <div style="font-size:11px; letter-spacing:2px; font-weight:700; color:var(--pink-deep); margin-bottom:8px;">📝 LINER NOTE</div>
+      <div id="field-liner-note" class="editable persist-field" contenteditable="true" data-placeholder="Tulis isi surat atau ucapan panjang anda di sini..." style="line-height:1.75; font-size:15px; min-height:110px;"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;">
+        <p id="field-sender" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Nama pengirim..." style="font-size:24px; color:var(--pink-dark); text-align:right; min-width:220px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="floral-divider">🌷 ✿ 🌹 ✿ 🌸 ✿ 🌼 ✿ 🌷</div>
+
+  <!-- 2. Polaroid Photo Wall -->
+  <div class="scrap-card">
+    <div class="washi-tape" style="background:rgba(167, 243, 208, 0.6);"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h2 class="serif" style="color:var(--pink-dark);">📸 Polaroid</h2>
+      <label class="btn" style="cursor:pointer;">
+        ＋ Tambah Gambar
+        <input type="file" accept="image/*" multiple="" style="display:none;" onchange="addMorePolaroids(event)">
+      </label>
+    </div>
+
+    <div class="polaroid-grid" id="polaroid-grid"><div class="polaroid" style="--rot: -2deg;"><button type="button" class="delete-polaroid-btn" title="Padam bingkai gambar ini">✕</button><div class="polaroid-img" title="Klik untuk muat naik atau tukar gambar"><span style="font-size: 34px;">📷🌸</span><span style="font-size: 11px; color: rgb(219, 39, 119); margin-top: 4px;">Klik muat naik foto</span><input type="file" accept="image/*" style="display: none;"></div><p class="handwriting editable" contenteditable="true" data-placeholder="Kapsyen gambar..." style="font-size: 21px; text-align: center; margin-top: 10px;"></p></div><div class="polaroid" style="--rot: 1.8deg;"><button type="button" class="delete-polaroid-btn" title="Padam bingkai gambar ini">✕</button><div class="polaroid-img" title="Klik untuk muat naik atau tukar gambar"><span style="font-size: 34px;">🌷🎀</span><span style="font-size: 11px; color: rgb(219, 39, 119); margin-top: 4px;">Klik muat naik foto</span><input type="file" accept="image/*" style="display: none;"></div><p class="handwriting editable" contenteditable="true" data-placeholder="Kapsyen gambar..." style="font-size: 21px; text-align: center; margin-top: 10px;"></p></div><div class="polaroid" style="--rot: -1.2deg;"><button type="button" class="delete-polaroid-btn" title="Padam bingkai gambar ini">✕</button><div class="polaroid-img" title="Klik untuk muat naik atau tukar gambar"><span style="font-size: 34px;">🕸️🌹</span><span style="font-size: 11px; color: rgb(219, 39, 119); margin-top: 4px;">Klik muat naik foto</span><input type="file" accept="image/*" style="display: none;"></div><p class="handwriting editable" contenteditable="true" data-placeholder="Kapsyen gambar..." style="font-size: 21px; text-align: center; margin-top: 10px;"></p></div></div>
+  </div>
+
+  <div class="floral-divider">🌹 ❀ 🌷 ❀ 💐 ❀ 🌸 ❀ 🌹</div>
+
+  <!-- 3. Boarding Pass / Golden Ticket -->
   <div class="scrap-card">
     <h2 class="serif" style="color:var(--pink-dark); margin-bottom:14px;">🎫 Tiket</h2>
     <div class="ticket">
@@ -496,7 +720,7 @@
 
     <!-- Tab 1: Bouquet -->
     <div id="tab-bunga" class="tab-panel active">
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; text-align:center;">
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; text-align:center;">
         <div style="background:#fff0f6; padding:14px; border-radius:14px; cursor:pointer; border:1.5px solid #f9a8d4;" onclick="showerPetals()">
           <div style="font-size:32px;">⚜️</div>
           <strong>Lily</strong>
@@ -656,7 +880,7 @@
       try {
         const state = JSON.parse(raw);
         if (state.fields) {
-                    Object.keys(state.fields).forEach(id => {
+          Object.keys(state.fields).forEach(id => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = state.fields[id];
           });
@@ -736,7 +960,7 @@
 
   // Polaroids Logic (Persistent Base64 Images + Editable Captions)
   function renderPolaroids() {
-    const grid = document.getElementById('polaroid-grid');
+        const grid = document.getElementById('polaroid-grid');
     grid.innerHTML = '';
 
     polaroidsData.forEach((item, index) => {
@@ -876,7 +1100,7 @@
       document.getElementById('now-playing-title').textContent = cleanName;
     };
     document.getElementById('playlist-box').appendChild(item);
-        }
+  }
 
   function addYouTubePrompt() {
     const link = prompt('Tampal pautan YouTube:');
@@ -1038,5 +1262,8 @@
   loadAllState();
 </script>
 
-
-<script id="embedded-scrapbook-state" type="application/json">{"fields":{"field-recipient":"fariha","field-title":"selamat jalan","field-cassette-title":"random songs","now-playing-title":"","now-playing-sub":"","field-liner-note":"","field-sender":"","field-ticket-title":"pahang ➡ perak","field-ticket-sub":"1.1.2027","field-ticket-note":"byee...","field-flower-note":"","field-gwen-note":"","field-kitty-note":"","field-secret-note":""},"polaroidsData":[{"id":"p1","icon":"📷🌸","img":"","caption":"","rot":"-2deg"},{"id":"p2","icon":"🌷🎀","img":"","caption":"","rot":"1.8deg"},{"id":"p3","icon":"🕸️🌹","img":"","caption":"","rot":"-1.2deg"}],"notesData":[],"stickersData":[],"ytSrc":"https://www.youtube.com/embed/nNJkh92SwUk?autoplay=1"}</script></body></html>
+<script id="embedded-scrapbook-state" type="application/json">
+{"fields":{"field-recipient":"fariha","field-title":"selamat jalan","field-cassette-title":"random songs","now-playing-title":"","now-playing-sub":"","field-liner-note":"","field-sender":"","field-ticket-title":"pahang ➡ perak","field-ticket-sub":"1.1.2027","field-ticket-note":"byee...","field-flower-note":"","field-gwen-note":"","field-kitty-note":"","field-secret-note":""},"polaroidsData":[{"id":"p1","icon":"📷🌸","img":"","caption":"","rot":"-2deg"},{"id":"p2","icon":"🌷🎀","img":"","caption":"","rot":"1.8deg"},{"id":"p3","icon":"🕸️🌹","img":"","caption":"","rot":"-1.2deg"}],"notesData":[],"stickersData":[],"ytSrc":"https://www.youtube.com/embed/nNJkh92SwUk?autoplay=1"}
+</script>
+</body>
+</html>
