@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="ms">
-<head>
+<html lang="ms"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vintage Floral Mixtape & Scrapbook</title>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Vintage Floral Mixtape &amp; Scrapbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
   :root {
     --pink-bg: #fff0f5;
@@ -239,7 +238,8 @@
     padding: 20px;
     max-width: 540px;
     margin: 0 auto 22px;
-    box-shadow: 0 8px 20px rgba(236, 72, 153, 0.18);
+  }
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.18);
   }
 
   .cassette-window {
@@ -270,7 +270,6 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
     background: white;
     padding: 10px 14px;
     border-radius: 12px;
@@ -282,26 +281,6 @@
   .song-item:hover, .song-item.active {
     background: #fdf2f8;
     border-color: #ec4899;
-  }
-
-  .delete-song-btn {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 1px solid #f472b6;
-    background: #fff0f6;
-    color: var(--pink-deep);
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-  .delete-song-btn:hover {
-    background: var(--pink-deep);
-    color: white;
   }
 
   /* Floral Divider */
@@ -500,7 +479,8 @@
     border: 1.5px dashed #f9a8d4;
     background: #fff9fb;
     border-radius: 8px;
-    padding: 6px 10px;
+  }
+      padding: 6px 10px;
     cursor: text;
     transition: border-color 0.2s, background 0.2s;
   }
@@ -558,10 +538,10 @@
 <body>
 
 <div id="petal-container"></div>
-<div id="save-toast">✅ Perubahan, lagu &amp; gambar disimpan!</div>
+<div id="save-toast" class="">✅ Gambar &amp; perubahan disimpan!</div>
 
 <!-- Envelope Opening Screen -->
-<div id="envelope-screen">
+<div id="envelope-screen" class="">
   <div style="text-align:center; margin-bottom:18px;">
     <span class="character-badge">🕸️ 🎀 🌸</span>
   </div>
@@ -585,7 +565,7 @@
   <div style="display:flex; flex-wrap:wrap; gap:8px;">
     <button class="btn" onclick="showerPetals()">🌸 Tabur Bunga</button>
     <button class="btn" id="sticker-toggle" onclick="toggleStickerBar()">🎀 Cop Pelekat</button>
-    <button class="btn btn-save" onclick="exportCompleteHTML()" title="Muat turun salinan lengkap bersama semua lagu, gambar & tulisan yang telah diisi">💾 Simpan Fail Lengkap</button>
+    <button class="btn btn-save" onclick="exportCompleteHTML()" title="Muat turun salinan lengkap bersama semua gambar &amp; tulisan yang telah diisi">💾 Simpan Fail Lengkap</button>
   </div>
 </div>
 
@@ -616,14 +596,14 @@
     </div>
 
     <div style="text-align:center; margin-bottom:20px; display:flex; flex-direction:column; gap:10px; align-items:center;">
-      <p id="field-recipient" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Tulis nama penerima..." style="font-size:24px; color:var(--pink-deep); width:80%; max-width:420px;"></p>
-      <h1 id="field-title" class="serif editable persist-field" contenteditable="true" data-placeholder="Tulis tajuk utama di sini..." style="font-size:30px; color:var(--pink-dark); width:95%;"></h1>
+      <p id="field-recipient" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Tulis nama penerima..." style="font-size:24px; color:var(--pink-deep); width:80%; max-width:420px;">fariha</p>
+      <h1 id="field-title" class="serif editable persist-field" contenteditable="true" data-placeholder="Tulis tajuk utama di sini..." style="font-size:30px; color:var(--pink-dark); width:95%;">selamat jalan</h1>
     </div>
 
     <!-- Cassette Box -->
     <div class="cassette-box">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span id="field-cassette-title" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Tajuk kaset..." style="font-size:22px; font-weight:700; color:var(--pink-dark); flex:1;"></span>
+        <span id="field-cassette-title" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Tajuk kaset..." style="font-size:22px; font-weight:700; color:var(--pink-dark); flex:1;">random songs</span>
         <span style="font-size:12px; background:white; padding:3px 10px; border-radius:999px; font-weight:700; color:var(--pink-deep);">SIDE A</span>
       </div>
 
@@ -641,13 +621,13 @@
         <button class="btn" id="play-pause-btn" onclick="toggleAudio()">▶️ Mainkan</button>
         <label class="btn" style="cursor:pointer;">
           ➕ Muat Naik Lagu (MP3)
-          <input type="file" accept="audio/*" multiple style="display:none;" onchange="addManualAudio(event)">
+          <input type="file" accept="audio/*" style="display:none;" onchange="addManualAudio(event)">
         </label>
         <button class="btn" onclick="addYouTubePrompt()">🔗 Pautan YouTube</button>
       </div>
 
-      <audio id="audio-player" style="width:100%; height:34px; margin-bottom:10px;" controls></audio>
-      <div id="yt-embed-container" style="display:none; margin-bottom:10px; border-radius:12px; overflow:hidden;"></div>
+      <audio id="audio-player" style="width:100%; height:34px; margin-bottom:10px;" controls=""></audio>
+      <div id="yt-embed-container" style="display: block; margin-bottom: 10px; border-radius: 12px; overflow: hidden;"><iframe width="100%" height="180" src="https://www.youtube.com/embed/nNJkh92SwUk?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen=""></iframe></div>
 
       <!-- Playlist -->
       <div id="playlist-box"></div>
@@ -672,11 +652,11 @@
       <h2 class="serif" style="color:var(--pink-dark);">📸 Polaroid</h2>
       <label class="btn" style="cursor:pointer;">
         ＋ Tambah Gambar
-        <input type="file" accept="image/*" multiple style="display:none;" onchange="addMorePolaroids(event)">
+        <input type="file" accept="image/*" multiple="" style="display:none;" onchange="addMorePolaroids(event)">
       </label>
     </div>
 
-    <div class="polaroid-grid" id="polaroid-grid"></div>
+    <div class="polaroid-grid" id="polaroid-grid"><div class="polaroid" style="--rot: -2deg;"><button type="button" class="delete-polaroid-btn" title="Padam bingkai gambar ini">✕</button><div class="polaroid-img" title="Klik untuk muat naik atau tukar gambar"><span style="font-size: 34px;">📷🌸</span><span style="font-size: 11px; color: rgb(219, 39, 119); margin-top: 4px;">Klik muat naik foto</span><input type="file" accept="image/*" style="display: none;"></div><p class="handwriting editable" contenteditable="true" data-placeholder="Kapsyen gambar..." style="font-size: 21px; text-align: center; margin-top: 10px;"></p></div><div class="polaroid" style="--rot: 1.8deg;"><button type="button" class="delete-polaroid-btn" title="Padam bingkai gambar ini">✕</button><div class="polaroid-img" title="Klik untuk muat naik atau tukar gambar"><span style="font-size: 34px;">🌷🎀</span><span style="font-size: 11px; color: rgb(219, 39, 119); margin-top: 4px;">Klik muat naik foto</span><input type="file" accept="image/*" style="display: none;"></div><p class="handwriting editable" contenteditable="true" data-placeholder="Kapsyen gambar..." style="font-size: 21px; text-align: center; margin-top: 10px;"></p></div><div class="polaroid" style="--rot: -1.2deg;"><button type="button" class="delete-polaroid-btn" title="Padam bingkai gambar ini">✕</button><div class="polaroid-img" title="Klik untuk muat naik atau tukar gambar"><span style="font-size: 34px;">🕸️🌹</span><span style="font-size: 11px; color: rgb(219, 39, 119); margin-top: 4px;">Klik muat naik foto</span><input type="file" accept="image/*" style="display: none;"></div><p class="handwriting editable" contenteditable="true" data-placeholder="Kapsyen gambar..." style="font-size: 21px; text-align: center; margin-top: 10px;"></p></div></div>
   </div>
 
   <div class="floral-divider">🌹 ❀ 🌷 ❀ 💐 ❀ 🌸 ❀ 🌹</div>
@@ -686,12 +666,12 @@
     <h2 class="serif" style="color:var(--pink-dark); margin-bottom:14px;">🎫 Tiket</h2>
     <div class="ticket">
       <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
-        <h3 id="field-ticket-title" class="serif editable persist-field" contenteditable="true" data-placeholder="Tajuk tiket / destinasi..." style="font-size:22px; color:var(--pink-dark);"></h3>
-        <p id="field-ticket-sub" class="editable persist-field" contenteditable="true" data-placeholder="Butiran perjalanan / tarikh..." style="font-size:13px;"></p>
+        <h3 id="field-ticket-title" class="serif editable persist-field" contenteditable="true" data-placeholder="Tajuk tiket / destinasi..." style="font-size:22px; color:var(--pink-dark);">pahang ➡ perak</h3>
+        <p id="field-ticket-sub" class="editable persist-field" contenteditable="true" data-placeholder="Butiran perjalanan / tarikh..." style="font-size:13px;">1.1.2027</p>
       </div>
       <div style="text-align:right; display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
         <div style="font-size:26px;">✈️🌸🎀</div>
-        <strong id="field-ticket-note" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Nota tiket..." style="font-size:22px; color:var(--pink-dark);"></strong>
+        <strong id="field-ticket-note" class="handwriting editable persist-field" contenteditable="true" data-placeholder="Nota tiket..." style="font-size:22px; color:var(--pink-dark);">byee...</strong>
       </div>
     </div>
   </div>
@@ -740,7 +720,7 @@
 
     <!-- Tab 1: Bouquet -->
     <div id="tab-bunga" class="tab-panel active">
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; text-align:center;">
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; text-align:center;">
         <div style="background:#fff0f6; padding:14px; border-radius:14px; cursor:pointer; border:1.5px solid #f9a8d4;" onclick="showerPetals()">
           <div style="font-size:32px;">⚜️</div>
           <strong>Lily</strong>
@@ -777,7 +757,7 @@
         📹 Pilih Fail Video
         <input type="file" accept="video/*" style="display:none;" onchange="loadMiniVideo(event)">
       </label>
-      <video id="mini-tv-video" controls style="width:100%; border-radius:14px; background:#1f161b; max-height:240px;"></video>
+      <video id="mini-tv-video" controls="" style="width:100%; border-radius:14px; background:#1f161b; max-height:240px;"></video>
     </div>
 
     <!-- Tab 4: Secret Letter -->
@@ -791,10 +771,7 @@
 </div>
 
 <script>
-  const DB_NAME = 'ScrapbookDB_v1';
-  const STORE_NAME = 'scrapbookStore';
-  const STATE_KEY = 'fullScrapbookState';
-
+  const STORAGE_KEY = 'scrapbook_full_state_v2';
   let activeSticker = null;
   let saveTimeout = null;
   const audioPlayer = document.getElementById('audio-player');
@@ -808,62 +785,15 @@
     { id: 'p3', icon: '🕸️🌹', img: '', caption: '', rot: '-1.2deg' }
   ];
 
-  // Songs Playlist Data (stores Base64 audio DataURLs so they persist across refresh & HTML export)
-  let songsData = [];
-  let activeSongIndex = -1;
-
   let notesData = [];
   let stickersData = [];
-
-  // IndexedDB helpers (supports large audio & photo storage cleanly in browser)
-  function openScrapbookDB() {
-    return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = function(e) {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME);
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  async function dbSet(key, val) {
-    try {
-      const db = await openScrapbookDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(val, key);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    } catch (e) {
-      console.warn('IndexedDB error:', e);
-    }
-  }
-
-  async function dbGet(key) {
-    try {
-      const db = await openScrapbookDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(key);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    } catch (e) {
-      return null;
-    }
-  }
 
   function showToast(msg) {
     const toast = document.getElementById('save-toast');
     if (msg) toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(saveTimeout);
-    saveTimeout = setTimeout(() => toast.classList.remove('show'), 2400);
+    saveTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
   function openEnvelope() {
@@ -886,17 +816,7 @@
     }
   }
 
-  // Convert File (Audio / Video) to Base64 DataURL
-  function fileToDataURL(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = e => resolve(e.target.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // Compress image to Base64 DataURL
+  // Compress image to Base64 DataURL so it persists in localStorage & exported HTML without disappearing
   function compressImageFile(file, maxWidth = 800, quality = 0.78) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -924,8 +844,8 @@
     });
   }
 
-  // Save entire scrapbook state (text, songs, polaroids, notes, stickers, YouTube)
-  async function saveAllState(notify = false) {
+  // Save entire scrapbook state (text, polaroid Base64 images, sticky notes, stickers, YouTube embed)
+  function saveAllState(notify = false) {
     const fields = {};
     document.querySelectorAll('.persist-field').forEach(el => {
       if (el.id) fields[el.id] = el.innerHTML;
@@ -936,66 +856,54 @@
 
     const state = {
       fields,
-      songsData,
-      activeSongIndex,
       polaroidsData,
       notesData,
       stickersData,
       ytSrc
     };
 
-    await dbSet(STATE_KEY, state);
-    if (notify) showToast('✅ Lagu, gambar & perubahan disimpan!');
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (notify) showToast('✅ Gambar & perubahan disimpan!');
+    } catch (err) {
+      console.warn('Storage penuh:', err);
+      showToast('⚠️ Memori pelayar hampir penuh. Sila klik "Simpan Fail Lengkap".');
+    }
   }
 
-  async function loadAllState() {
-    // 1. Check if embedded state exists inside exported HTML first
+  function loadAllState() {
+    // Check if embedded state exists inside exported HTML first
     const embeddedEl = document.getElementById('embedded-scrapbook-state');
-    let state = null;
+    let raw = embeddedEl && embeddedEl.textContent.trim() ? embeddedEl.textContent.trim() : localStorage.getItem(STORAGE_KEY);
 
-    if (embeddedEl && embeddedEl.textContent.trim()) {
+    if (raw) {
       try {
-        state = JSON.parse(embeddedEl.textContent.trim());
+        const state = JSON.parse(raw);
+        if (state.fields) {
+          Object.keys(state.fields).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = state.fields[id];
+          });
+        }
+        if (Array.isArray(state.polaroidsData) && state.polaroidsData.length > 0) {
+          polaroidsData = state.polaroidsData;
+        }
+        if (Array.isArray(state.notesData)) {
+          notesData = state.notesData;
+        }
+        if (Array.isArray(state.stickersData)) {
+          stickersData = state.stickersData;
+        }
+        if (state.ytSrc) {
+          const container = document.getElementById('yt-embed-container');
+          container.style.display = 'block';
+          container.innerHTML = `<iframe width="100%" height="180" src="${state.ytSrc}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        }
       } catch (e) {
         console.error(e);
       }
     }
 
-    // 2. Fallback to IndexedDB saved state
-    if (!state) {
-      state = await dbGet(STATE_KEY);
-    }
-
-    if (state) {
-      if (state.fields) {
-        Object.keys(state.fields).forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = state.fields[id];
-        });
-      }
-      if (Array.isArray(state.songsData)) {
-        songsData = state.songsData;
-      }
-      if (typeof state.activeSongIndex === 'number') {
-        activeSongIndex = state.activeSongIndex;
-      }
-      if (Array.isArray(state.polaroidsData) && state.polaroidsData.length > 0) {
-        polaroidsData = state.polaroidsData;
-      }
-      if (Array.isArray(state.notesData)) {
-        notesData = state.notesData;
-      }
-      if (Array.isArray(state.stickersData)) {
-        stickersData = state.stickersData;
-      }
-      if (state.ytSrc) {
-        const container = document.getElementById('yt-embed-container');
-        container.style.display = 'block';
-        container.innerHTML = `<iframe width="100%" height="180" src="${state.ytSrc}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-      }
-    }
-
-    renderSongs(false);
     renderPolaroids();
     renderNotes();
     renderStickers();
@@ -1050,150 +958,9 @@
     });
   }
 
-  // Audio & Playlist Logic (Persistent Base64 Audio)
-  audioPlayer.addEventListener('play', () => {
-    reelL.classList.add('spinning');
-    reelR.classList.add('spinning');
-    document.getElementById('play-pause-btn').textContent = '⏸️ Jeda';
-  });
-
-  audioPlayer.addEventListener('pause', () => {
-    reelL.classList.remove('spinning');
-    reelR.classList.remove('spinning');
-    document.getElementById('play-pause-btn').textContent = '▶️ Mainkan';
-  });
-
-  function toggleAudio() {
-    if (!audioPlayer.src) {
-      if (songsData.length > 0) {
-        playSongAtIndex(0, true);
-        return;
-      }
-      alert('Sila muat naik fail MP3 lagu atau masukkan pautan YouTube terlebih dahulu.');
-      return;
-    }
-    if (audioPlayer.paused) audioPlayer.play();
-    else audioPlayer.pause();
-  }
-
-  function playSongAtIndex(idx, autoPlay = true) {
-    if (idx < 0 || idx >= songsData.length) return;
-    activeSongIndex = idx;
-    const song = songsData[idx];
-    audioPlayer.src = song.dataUrl;
-    const titleEl = document.getElementById('now-playing-title');
-    if (!titleEl.textContent.trim() || songsData.some(s => s.name === titleEl.textContent.trim())) {
-      titleEl.textContent = song.name;
-    }
-    renderSongs(false);
-    if (autoPlay) {
-      audioPlayer.play().catch(() => {});
-    }
-  }
-
-  function renderSongs(autoPlayLatest = false) {
-    const box = document.getElementById('playlist-box');
-    box.innerHTML = '';
-
-    songsData.forEach((song, idx) => {
-      const item = document.createElement('div');
-      item.className = 'song-item' + (idx === activeSongIndex ? ' active' : '');
-
-      const infoSpan = document.createElement('span');
-      infoSpan.style.cssText = 'flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;';
-      infoSpan.innerHTML = `🎵 <strong>${song.name}</strong>`;
-
-      const rightWrap = document.createElement('div');
-      rightWrap.style.cssText = 'display:flex; align-items:center; gap:8px;';
-
-      const tag = document.createElement('span');
-      tag.style.cssText = 'font-size:11px; color:var(--pink-deep); font-weight:600;';
-      tag.textContent = idx === activeSongIndex ? 'Dipilih' : 'MP3';
-
-      const delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'delete-song-btn';
-      delBtn.textContent = '✕';
-      delBtn.title = 'Padam lagu ini';
-      delBtn.onclick = function(e) {
-        e.stopPropagation();
-        const wasPlaying = idx === activeSongIndex;
-        songsData.splice(idx, 1);
-        if (wasPlaying) {
-          audioPlayer.pause();
-          audioPlayer.removeAttribute('src');
-          audioPlayer.load();
-          activeSongIndex = songsData.length > 0 ? 0 : -1;
-        } else if (idx < activeSongIndex) {
-          activeSongIndex--;
-        }
-        renderSongs(false);
-        saveAllState(true);
-      };
-
-      rightWrap.appendChild(tag);
-      rightWrap.appendChild(delBtn);
-
-      item.appendChild(infoSpan);
-      item.appendChild(rightWrap);
-
-      item.onclick = () => {
-        playSongAtIndex(idx, true);
-        saveAllState(false);
-      };
-
-      box.appendChild(item);
-    });
-
-    if (songsData.length > 0 && activeSongIndex >= 0 && songsData[activeSongIndex]) {
-      if (!audioPlayer.src || audioPlayer.src !== songsData[activeSongIndex].dataUrl) {
-        audioPlayer.src = songsData[activeSongIndex].dataUrl;
-        const titleEl = document.getElementById('now-playing-title');
-        if (!titleEl.textContent.trim()) {
-          titleEl.textContent = songsData[activeSongIndex].name;
-        }
-      }
-      if (autoPlayLatest) {
-        audioPlayer.play().catch(() => {});
-      }
-    }
-  }
-
-  async function addManualAudio(e) {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-    showToast('⏳ Memuat naik & menyimpan lagu...');
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const dataUrl = await fileToDataURL(file);
-      const cleanName = file.name.replace(/\.[^/.]+$/, "");
-      songsData.push({ name: cleanName, dataUrl });
-      activeSongIndex = songsData.length - 1;
-      document.getElementById('now-playing-title').textContent = cleanName;
-    }
-    e.target.value = '';
-    renderSongs(true);
-    await saveAllState(true);
-  }
-
-  function addYouTubePrompt() {
-    const link = prompt('Tampal pautan YouTube:');
-    if (!link) return;
-    const match = link.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    if (!match) {
-      alert('Pautan YouTube tidak sah.');
-      return;
-    }
-    const videoId = match[1];
-    const container = document.getElementById('yt-embed-container');
-    container.style.display = 'block';
-    container.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${videoId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-    saveAllState(true);
-  }
-
   // Polaroids Logic (Persistent Base64 Images + Editable Captions)
   function renderPolaroids() {
-    const grid = document.getElementById('polaroid-grid');
+        const grid = document.getElementById('polaroid-grid');
     grid.innerHTML = '';
 
     polaroidsData.forEach((item, index) => {
@@ -1201,6 +968,7 @@
       card.className = 'polaroid';
       card.style.setProperty('--rot', item.rot || '-1.5deg');
 
+      // Delete card button (if more than 1 card)
       if (polaroidsData.length > 1) {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -1291,6 +1059,64 @@
     saveAllState(true);
   }
 
+  // Audio & Playlist
+  audioPlayer.addEventListener('play', () => {
+    reelL.classList.add('spinning');
+    reelR.classList.add('spinning');
+    document.getElementById('play-pause-btn').textContent = '⏸️ Jeda';
+  });
+
+  audioPlayer.addEventListener('pause', () => {
+    reelL.classList.remove('spinning');
+    reelR.classList.remove('spinning');
+    document.getElementById('play-pause-btn').textContent = '▶️ Mainkan';
+  });
+
+  function toggleAudio() {
+    if (!audioPlayer.src) {
+      alert('Sila muat naik fail MP3 lagu atau masukkan pautan YouTube terlebih dahulu.');
+      return;
+    }
+    if (audioPlayer.paused) audioPlayer.play();
+    else audioPlayer.pause();
+  }
+
+  function addManualAudio(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const cleanName = file.name.replace(/\.[^/.]+$/, "");
+    audioPlayer.src = url;
+    audioPlayer.play();
+    document.getElementById('now-playing-title').textContent = cleanName;
+    saveAllState(false);
+
+    const item = document.createElement('div');
+    item.className = 'song-item active';
+    item.innerHTML = `<span>🎵 <strong>${cleanName}</strong></span><span style="font-size:12px; color:var(--pink-deep);">MP3</span>`;
+    item.onclick = () => {
+      audioPlayer.src = url;
+      audioPlayer.play();
+      document.getElementById('now-playing-title').textContent = cleanName;
+    };
+    document.getElementById('playlist-box').appendChild(item);
+  }
+
+  function addYouTubePrompt() {
+    const link = prompt('Tampal pautan YouTube:');
+    if (!link) return;
+    const match = link.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (!match) {
+      alert('Pautan YouTube tidak sah.');
+      return;
+    }
+    const videoId = match[1];
+    const container = document.getElementById('yt-embed-container');
+    container.style.display = 'block';
+    container.innerHTML = `<iframe width="100%" height="180" src="https://www.youtube.com/embed/${videoId}?autoplay=1" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+    saveAllState(true);
+  }
+
   // Sticky Notes Logic
   function renderNotes() {
     const grid = document.getElementById('notes-grid');
@@ -1368,9 +1194,9 @@
     }
   });
 
-  // Export standalone HTML file containing all uploaded songs, photos & edited texts
-  async function exportCompleteHTML() {
-    await saveAllState(false);
+  // Export standalone HTML file containing all uploaded photos & edited texts
+  function exportCompleteHTML() {
+    saveAllState(false);
     const fields = {};
     document.querySelectorAll('.persist-field').forEach(el => {
       if (el.id) fields[el.id] = el.innerHTML;
@@ -1378,8 +1204,6 @@
     const ytFrame = document.querySelector('#yt-embed-container iframe');
     const stateObj = {
       fields,
-      songsData,
-      activeSongIndex,
       polaroidsData,
       notesData,
       stickersData,
@@ -1405,7 +1229,7 @@
     a.href = URL.createObjectURL(blob);
     a.download = 'index.html';
     a.click();
-    showToast('💾 Fail index.html lengkap (dengan lagu & gambar) dimuat turun!');
+    showToast('💾 Fail index.html lengkap dimuat turun!');
   }
 
   // Surprise Modal
@@ -1436,6 +1260,10 @@
 
   // Initialize on load
   loadAllState();
+</script>
+
+<script id="embedded-scrapbook-state" type="application/json">
+{"fields":{"field-recipient":"fariha","field-title":"selamat jalan","field-cassette-title":"random songs","now-playing-title":"","now-playing-sub":"","field-liner-note":"","field-sender":"","field-ticket-title":"pahang ➡ perak","field-ticket-sub":"1.1.2027","field-ticket-note":"byee...","field-flower-note":"","field-gwen-note":"","field-kitty-note":"","field-secret-note":""},"polaroidsData":[{"id":"p1","icon":"📷🌸","img":"","caption":"","rot":"-2deg"},{"id":"p2","icon":"🌷🎀","img":"","caption":"","rot":"1.8deg"},{"id":"p3","icon":"🕸️🌹","img":"","caption":"","rot":"-1.2deg"}],"notesData":[],"stickersData":[],"ytSrc":"https://www.youtube.com/embed/nNJkh92SwUk?autoplay=1"}
 </script>
 </body>
 </html>
